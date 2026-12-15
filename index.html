@@ -1,0 +1,3237 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uniqadam AI — OTMga kirish va kunlik tayyorgarlik tizimi</title>
+  <meta name="description" content="Abituriyentlar uchun OTMga kirish ballari kalkulyatori, kunlik o‘qish nazorati va AI tayyorgarlik murabbiyi." />
+  <meta property="og:title" content="Uniqadam AI — OTMga kirish va kunlik tayyorgarlik tizimi" />
+  <meta property="og:description" content="Abituriyentlar uchun OTMga kirish ballari kalkulyatori, kunlik o‘qish nazorati va AI tayyorgarlik murabbiyi." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sidebar-bg: #0f172a;
+      --sidebar-surface: #1e293b;
+      --sidebar-border: rgba(148, 163, 184, 0.14);
+      --sidebar-text: #cbd5e1;
+      --sidebar-muted: #94a3b8;
+      --canvas-bg: #f4f6fb;
+      --surface-bg: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --transition-fast: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--canvas-bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    /* App Shell Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 268px;
+      flex-shrink: 0;
+      background-color: var(--sidebar-bg);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--sidebar-border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      z-index: 40;
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .sidebar-header {
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid var(--sidebar-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: #ffffff;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: #ffffff;
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .sidebar-close-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--sidebar-border);
+      color: var(--sidebar-text);
+      border-radius: var(--radius-sm);
+      width: 36px;
+      height: 36px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar-nav {
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: transparent;
+      color: var(--sidebar-text);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .nav-btn:hover {
+      background-color: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+
+    .nav-btn.active {
+      background-color: var(--sidebar-surface);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.35);
+    }
+
+    .nav-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    .nav-btn.active svg {
+      color: #60a5fa;
+      opacity: 1;
+    }
+
+    .nav-meta {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--sidebar-muted);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--sidebar-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sidebar-goal-box {
+      background-color: rgba(30, 41, 59, 0.72);
+      border: 1px solid var(--sidebar-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .sidebar-goal-kicker {
+      font-size: 11.5px;
+      color: var(--sidebar-muted);
+      margin-bottom: 4px;
+    }
+
+    .sidebar-goal-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #f8fafc;
+      margin: 0 0 6px;
+      line-height: 1.35;
+    }
+
+    .sidebar-goal-stats {
+      font-size: 12px;
+      color: var(--sidebar-text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .plan-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background-color: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--sidebar-border);
+      font-size: 13px;
+      color: var(--sidebar-text);
+    }
+
+    .plan-indicator strong {
+      color: #ffffff;
+    }
+
+    .plan-switch-link {
+      background: transparent;
+      border: none;
+      color: #60a5fa;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .plan-switch-link:hover {
+      background-color: rgba(96, 165, 250, 0.12);
+    }
+
+    /* Main Workspace */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .topbar {
+      background-color: var(--surface-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 25;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .menu-toggle-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--surface-bg);
+      color: var(--text-primary);
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .topbar-titles {
+      min-width: 0;
+    }
+
+    .topbar-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .topbar-subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .currency-select {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .score-pill {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      background-color: var(--accent-soft);
+      color: #1e40af;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast);
+    }
+
+    .score-pill:hover {
+      background-color: #dbeafe;
+    }
+
+    .btn-ghost {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--surface-bg);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--surface-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      min-height: 40px;
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-secondary {
+      min-height: 40px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--surface-bg);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn-danger-outline {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #fecaca;
+      background-color: #ffffff;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .btn-danger-outline:hover {
+      background-color: var(--danger-soft);
+    }
+
+    /* Main Content Container */
+    .workspace {
+      padding: 24px 28px 40px;
+      max-width: 1260px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: panelFade 160ms ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grids */
+    .card {
+      background-color: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 22px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .card-desc {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background-color: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-grant {
+      background-color: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-contract {
+      background-color: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .status-prep {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .stack-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input, .select {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--surface-bg);
+      color: var(--text-primary);
+      font-size: 14px;
+      transition: border-color var(--transition-fast);
+    }
+
+    .input:hover, .select:hover {
+      border-color: var(--border-strong);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .checkbox-row span {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    /* AI Output Area */
+    .ai-output {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .ai-output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .ai-output-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .ai-output-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .ai-feedback-text {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .plan-steps {
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .plan-step-item {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-subtle);
+      border: 1px solid var(--border-color);
+      align-items: start;
+    }
+
+    .plan-step-time {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      padding-top: 2px;
+    }
+
+    .plan-step-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 0 2px;
+    }
+
+    .plan-step-detail {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* 7-Day Discipline Grid */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .day-cell {
+      border: 1px solid var(--border-color);
+      background-color: var(--surface-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .day-cell.done {
+      background-color: var(--success-soft);
+      border-color: #bbf7d0;
+    }
+
+    .day-cell.today {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.2);
+    }
+
+    .day-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .day-cell.done .day-name {
+      color: var(--success);
+    }
+
+    .day-hours {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background-color: #e2e8f0;
+      overflow: hidden;
+      margin: 12px 0 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--accent);
+      border-radius: 999px;
+      transition: width 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .progress-fill.grant {
+      background-color: var(--success);
+    }
+
+    .progress-fill.contract {
+      background-color: var(--warning);
+    }
+
+    .meta-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .meta-sep {
+      color: var(--border-strong);
+    }
+
+    /* Universities Filter & Grid */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .uni-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .uni-card {
+      background-color: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .uni-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25), var(--shadow-card);
+    }
+
+    .uni-title {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .uni-scores {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .uni-score-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .uni-score-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .uni-score-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .uni-tip {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .limit-banner {
+      margin-top: 18px;
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      border: 1px solid #bfdbfe;
+      background-color: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .limit-banner-text {
+      font-size: 14px;
+      color: #1e3a8a;
+      margin: 0;
+    }
+
+    /* Tracker: Tasks & Journal */
+    .tracker-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .task-add-form {
+      display: grid;
+      grid-template-columns: 1fr 130px auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background-color: var(--surface-subtle);
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .task-left input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .task-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .task-item.done .task-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .task-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .icon-btn:hover {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .journal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .journal-item {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background-color: var(--surface-subtle);
+    }
+
+    .journal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .journal-topic {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 0 6px;
+    }
+
+    .journal-note {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* Calculator */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .calc-row {
+      display: grid;
+      grid-template-columns: 1fr 120px 105px;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .calc-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .calc-subject-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .calc-subject-coef {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .calc-points {
+      text-align: right;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .calc-total-display {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 14px;
+    }
+
+    .calc-big-score {
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .calc-compare-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .calc-compare-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* Quiz */
+    .quiz-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .quiz-card {
+      background-color: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+    }
+
+    .quiz-q {
+      margin: 0 0 12px;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--surface-subtle);
+      cursor: pointer;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--border-strong);
+    }
+
+    .quiz-opt input[type="radio"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .quiz-opt.correct {
+      background-color: var(--success-soft);
+      border-color: #86efac;
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .quiz-opt.wrong {
+      background-color: var(--danger-soft);
+      border-color: #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .quiz-explain {
+      margin: 10px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .quiz-summary {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Premium Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .pricing-card {
+      background-color: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .pricing-card.featured {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.2), var(--shadow-card);
+    }
+
+    .price-amount {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin: 10px 0 4px;
+    }
+
+    .feature-matrix {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feature-matrix li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 14px;
+    }
+
+    .feature-matrix li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .feature-name {
+      color: var(--text-secondary);
+    }
+
+    .feature-val {
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: right;
+    }
+
+    /* Empty State */
+    .empty-state {
+      padding: 28px 18px;
+      text-align: center;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Modal & Drawer Backdrop */
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.5);
+      z-index: 35;
+    }
+
+    .backdrop.open {
+      display: block;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.52);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background-color: var(--surface-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+      padding: 24px;
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .modal-desc {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background-color: #0f172a;
+      color: #f8fafc;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+      pointer-events: auto;
+      max-width: 340px;
+      animation: toastIn 180ms ease-out;
+    }
+
+    .toast.success {
+      border: 1px solid rgba(34, 197, 94, 0.45);
+    }
+
+    .toast.warning {
+      border: 1px solid rgba(245, 158, 11, 0.55);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .overview-grid,
+      .tracker-grid,
+      .calc-grid {
+        grid-template-columns: 1fr;
+      }
+      .filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-close-btn,
+      .menu-toggle-btn {
+        display: inline-flex;
+      }
+      .topbar {
+        padding: 12px 16px;
+      }
+      .workspace {
+        padding: 18px 16px 32px;
+      }
+      .uni-grid,
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .topbar-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .topbar-subtitle {
+        display: none;
+      }
+      .kpi-grid,
+      .form-grid,
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+      .task-add-form {
+        grid-template-columns: 1fr;
+      }
+      .calc-row {
+        grid-template-columns: 1fr 90px 80px;
+        gap: 8px;
+      }
+      .week-grid {
+        gap: 5px;
+      }
+      .day-cell {
+        padding: 8px 2px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="drawerBackdrop" class="backdrop" aria-hidden="true"></div>
+
+    <!-- Dark Slate Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Asosiy menyu">
+      <div class="sidebar-header">
+        <a href="#overview" class="brand" data-tab-link="overview">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+              <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+            </svg>
+          </span>
+          <span class="brand-name">Uniqadam AI</span>
+        </a>
+        <button id="sidebarCloseBtn" class="sidebar-close-btn" type="button" aria-label="Menyuni yopish">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" role="tablist" aria-orientation="vertical">
+        <button class="nav-btn active" type="button" data-tab="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"></rect><rect x="14" y="3" width="7" height="5" rx="1"></rect><rect x="14" y="12" width="7" height="9" rx="1"></rect><rect x="3" y="16" width="7" height="5" rx="1"></rect></svg>
+          <span>Bosh sahifa</span>
+        </button>
+
+        <button class="nav-btn" type="button" data-tab="universities">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path><path d="M9 21v-6h6v6"></path></svg>
+          <span>Universitetlar</span>
+          <span id="navUniCount" class="nav-meta">12</span>
+        </button>
+
+        <button class="nav-btn" type="button" data-tab="tracker">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          <span>Kunlik nazorat</span>
+          <span id="navTaskCount" class="nav-meta">0/0</span>
+        </button>
+
+        <button class="nav-btn" type="button" data-tab="calculator">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="8" y2="10.01"></line><line x1="12" y1="10" x2="12" y2="10.01"></line><line x1="16" y1="10" x2="16" y2="10.01"></line><line x1="8" y1="14" x2="8" y2="14.01"></line><line x1="12" y1="14" x2="12" y2="14.01"></line><line x1="16" y1="14" x2="16" y2="14.01"></line><line x1="8" y1="18" x2="16" y2="18"></line></svg>
+          <span>Ball kalkulyatori</span>
+        </button>
+
+        <button class="nav-btn" type="button" data-tab="quiz">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          <span>Mini-test</span>
+        </button>
+
+        <button class="nav-btn" type="button" data-tab="premium">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <span>Premium</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-goal-box">
+          <div class="sidebar-goal-kicker">Tanlangan maqsad</div>
+          <p id="sidebarGoalName" class="sidebar-goal-title">TATU — Dasturiy injiniring</p>
+          <div class="sidebar-goal-stats">
+            <span>Grant: <strong id="sidebarGoalGrant" class="tabular">174.6</strong></span>
+            <span>Kontrakt: <strong id="sidebarGoalContract" class="tabular">151.2</strong></span>
+          </div>
+        </div>
+
+        <div class="plan-indicator">
+          <span>Tarif: <strong id="sidebarPlanLabel">Oddiy</strong></span>
+          <button type="button" class="plan-switch-link" data-tab="premium">Tariflar</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggleBtn" class="menu-toggle-btn" type="button" aria-label="Menyuni ochish">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="topbar-titles">
+            <h1 id="pageTitle" class="topbar-title">Bosh sahifa</h1>
+            <p id="pageSubtitle" class="topbar-subtitle">Kunlik tayyorgarlik holati va AI murabbiy tahlili</p>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <select id="currencySwitcher" class="currency-select" aria-label="Valyutani tanlash">
+            <option value="USD">USD ($)</option>
+            <option value="UZS">UZS (so‘m)</option>
+            <option value="RUB">RUB (₽)</option>
+            <option value="EUR">EUR (€)</option>
+          </select>
+
+          <button id="topbarScorePill" type="button" class="score-pill" data-tab="calculator" title="Ball kalkulyatoriga o‘tish">
+            <span>Joriy ball:</span>
+            <span id="topbarScoreValue" class="tabular">142.4</span>
+          </button>
+
+          <button id="resetDataBtn" type="button" class="btn-ghost">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"></polyline>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+            </svg>
+            <span>Ma'lumotlarni tiklash</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel active" aria-labelledby="pageTitle">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Maqsad OTM grant balli</div>
+              <div id="kpiGrantScore" class="kpi-value tabular">174.6</div>
+              <div class="kpi-sub">
+                <span id="kpiTargetName">TATU · Dasturiy injiniring</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">Maqsadga nisbatan ball farqi</div>
+              <div id="kpiScoreGap" class="kpi-value tabular">-32.2</div>
+              <div class="kpi-sub">
+                <span id="kpiGapStatus" class="status-tag status-prep">Tayyorgarlik zarur</span>
+                <span id="kpiContractRef" class="tabular">Kontrakt: 151.2</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">Bugungi o‘qish vaqti</div>
+              <div id="kpiHoursToday" class="kpi-value tabular">3.5 / 5.0 soat</div>
+              <div class="kpi-sub">
+                <span id="kpiHoursNote">Kunlik maqsad: 5.0 soat</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-label">Tayyorgarlik indeksi</div>
+              <div id="kpiReadiness" class="kpi-value tabular">68%</div>
+              <div class="kpi-sub">
+                <span id="kpiReadinessNote">Ball, intizom va mini-test asosida</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="overview-grid">
+            <div class="stack-col">
+              <!-- AI Coach Form -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">Kunlik AI murabbiy hisoboti</h2>
+                    <p class="card-desc">Bugungi dars natijangizni kiriting — tizim sizga mos tavsiya beradi va jurnalga yozadi.</p>
+                  </div>
+                </div>
+
+                <form id="coachForm" class="form-grid">
+                  <div class="field">
+                    <label for="coachHours">Bugun o‘qilgan soat</label>
+                    <input id="coachHours" class="input tabular" type="number" min="0" max="16" step="0.5" value="3.5" required />
+                  </div>
+
+                  <div class="field">
+                    <label for="coachMood">Kayfiyat va diqqat holati</label>
+                    <select id="coachMood" class="select">
+                      <option value="tetik">Tetik va diqqatli</option>
+                      <option value="normal" selected>Normal, barqaror</option>
+                      <option value="charchagan">Charchagan, dam kerak</option>
+                    </select>
+                  </div>
+
+                  <div class="field field-full">
+                    <label for="coachTopic">Asosiy o‘tilgan fan yoki mavzu</label>
+                    <input id="coachTopic" class="input" type="text" placeholder="Masalan: Matematika — trigonometrik tenglamalar va 30 talik test" required />
+                  </div>
+
+                  <div class="field field-full">
+                    <label class="checkbox-row">
+                      <input id="coachMainTaskDone" type="checkbox" checked />
+                      <span>Kunlik rejadagi asosiy vazifani bajardim</span>
+                    </label>
+                  </div>
+
+                  <div class="field field-full form-actions">
+                    <button type="submit" class="btn-primary">AI tahlil olish va saqlash</button>
+                    <button id="generatePlanBtn" type="button" class="btn-secondary">Bugungi AI rejani tuz</button>
+                    <span id="aiQuotaText" class="ai-output-meta">Bugun: 0 / 2 ta bepul reja</span>
+                  </div>
+                </form>
+
+                <div id="coachFeedbackBox" class="ai-output" style="display: none;">
+                  <div class="ai-output-header">
+                    <h3 class="ai-output-title">AI murabbiy xulosasi</h3>
+                    <span id="coachFeedbackTime" class="ai-output-meta"></span>
+                  </div>
+                  <p id="coachFeedbackText" class="ai-feedback-text"></p>
+                </div>
+
+                <div id="aiPlanBox" class="ai-output" style="display: none;">
+                  <div class="ai-output-header">
+                    <h3 class="ai-output-title">Bugungi 4 bosqichli AI o‘quv rejasi</h3>
+                    <span id="aiPlanTargetMeta" class="ai-output-meta"></span>
+                  </div>
+                  <ol id="aiPlanSteps" class="plan-steps"></ol>
+                </div>
+              </div>
+            </div>
+
+            <div class="stack-col">
+              <!-- Target University Progress Card -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 id="overviewUniTitle" class="card-title">TATU — Dasturiy injiniring</h2>
+                    <p id="overviewUniMeta" class="card-desc">IT va Muhandislik · Toshkent</p>
+                  </div>
+                  <button type="button" class="btn-secondary" data-tab="universities">O‘zgartirish</button>
+                </div>
+
+                <div class="meta-line">
+                  <span>Joriy ball: <strong id="overviewCurrScore" class="tabular">142.4</strong></span>
+                  <span class="meta-sep">·</span>
+                  <span>Kontrakt: <strong id="overviewContractScore" class="tabular">151.2</strong></span>
+                  <span class="meta-sep">·</span>
+                  <span>Grant: <strong id="overviewGrantScore" class="tabular">174.6</strong></span>
+                </div>
+
+                <div class="progress-track" aria-label="Grant balliga nisbatan foiz">
+                  <div id="overviewProgressBar" class="progress-fill" style="width: 81.5%;"></div>
+                </div>
+
+                <div class="kpi-sub">
+                  <span id="overviewProgressPct" class="tabular">81.6% grant marrasidan</span>
+                  <span id="overviewProgressHint">Grantgacha yana 32.2 ball</span>
+                </div>
+
+                <div class="ai-output">
+                  <p id="overviewUniTip" class="ai-feedback-text"></p>
+                </div>
+              </div>
+
+              <!-- 7-Day Discipline Grid -->
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2 class="card-title">7 kunlik intizom jadvali</h2>
+                    <p class="card-desc">Haftalik o‘qilgan soatlar va muntazamlik ko‘rsatkichi</p>
+                  </div>
+                  <span id="weekTotalHours" class="tabular" style="font-size: 13.5px; font-weight: 700; color: var(--accent);">0.0 soat</span>
+                </div>
+
+                <div id="weekGrid" class="week-grid"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: UNIVERSITIES -->
+        <section id="tab-universities" class="tab-panel">
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header" style="margin-bottom: 14px;">
+              <div>
+                <h2 class="card-title">O‘zbekiston OTMlari va o‘tish ballari</h2>
+                <p class="card-desc">Yo‘nalish, hudud va grant balli bo‘yicha saralab, o‘zingizga asosiy maqsad tanlang.</p>
+              </div>
+              <span id="uniShownCounter" class="ai-output-meta tabular"></span>
+            </div>
+
+            <div class="filter-bar">
+              <input id="uniSearch" class="input" type="search" placeholder="Qidirish: OTM nomi yoki yo‘nalish..." />
+              <select id="uniCategory" class="select" aria-label="Yo‘nalish toifasi">
+                <option value="all">Barcha yo‘nalishlar</option>
+                <option value="IT va Muhandislik">IT va Muhandislik</option>
+                <option value="Tibbiyot">Tibbiyot</option>
+                <option value="Iqtisod va Biznes">Iqtisod va Biznes</option>
+                <option value="Huquq va Xalqaro">Huquq va Xalqaro</option>
+                <option value="Pedagogika va Filologiya">Pedagogika va Filologiya</option>
+              </select>
+              <select id="uniRegion" class="select" aria-label="Hudud">
+                <option value="all">Barcha hududlar</option>
+                <option value="Toshkent">Toshkent</option>
+                <option value="Samarqand">Samarqand</option>
+                <option value="Farg‘ona vodiysi">Farg‘ona vodiysi</option>
+                <option value="Buxoro">Buxoro</option>
+              </select>
+              <select id="uniSort" class="select" aria-label="Saralash">
+                <option value="grant_desc">Grant balli: yuqoridan pastga</option>
+                <option value="grant_asc">Grant balli: pastdan yuqoriga</option>
+                <option value="contract_asc">Kontrakt balli: pastdan yuqoriga</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="uniGrid" class="uni-grid"></div>
+          <div id="uniLimitBanner" class="limit-banner" style="display: none;">
+            <p id="uniLimitText" class="limit-banner-text"></p>
+            <button type="button" class="btn-primary" data-tab="premium">Premium bilan ochish</button>
+          </div>
+        </section>
+
+        <!-- TAB 3: TRACKER -->
+        <section id="tab-tracker" class="tab-panel">
+          <div class="tracker-grid">
+            <!-- Daily Tasks -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Kunlik vazifalar ro‘yxati</h2>
+                  <p class="card-desc">Har bir fan bo‘yicha aniq topshiriqlar qo‘shing va bajarilganini belgilang.</p>
+                </div>
+                <span id="taskQuotaMeta" class="ai-output-meta tabular"></span>
+              </div>
+
+              <form id="taskAddForm" class="task-add-form">
+                <input id="taskTextInput" class="input" type="text" placeholder="Masalan: 30 ta integrallar testini yechish" required />
+                <select id="taskTagSelect" class="select" aria-label="Fan belgisi">
+                  <option value="1-fan">1-fan</option>
+                  <option value="2-fan">2-fan</option>
+                  <option value="Majburiy">Majburiy</option>
+                  <option value="Tahlil">Tahlil</option>
+                </select>
+                <button type="submit" class="btn-primary">Qo‘shish</button>
+              </form>
+
+              <ul id="taskList" class="task-list"></ul>
+            </div>
+
+            <!-- Check-in Journal -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Kunlik nazorat jurnali</h2>
+                  <p class="card-desc">AI murabbiy orqali kiritilgan o‘qish sessiyalari va tahlillar tarixi.</p>
+                </div>
+                <span id="checkinQuotaMeta" class="ai-output-meta tabular"></span>
+              </div>
+
+              <div id="journalList" class="journal-list"></div>
+              <div id="checkinLimitBanner" class="limit-banner" style="display: none; margin-top: 14px;">
+                <p id="checkinLimitText" class="limit-banner-text"></p>
+                <button type="button" class="btn-primary" data-tab="premium">To‘liq tarixni ochish</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: CALCULATOR -->
+        <section id="tab-calculator" class="tab-panel">
+          <div class="calc-grid">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">DTM / OTM ball kalkulyatori (Maksimum 189.0)</h2>
+                  <p class="card-desc">Har bir blok bo‘yicha to‘g‘ri javoblar sonini kiriting — ball darhol hisoblanadi.</p>
+                </div>
+              </div>
+
+              <div class="calc-row">
+                <div>
+                  <div class="calc-subject-name">1-asosiy fan</div>
+                  <div class="calc-subject-coef">3.1 ball × maksimal 30 ta savol (93.0 ballgacha)</div>
+                </div>
+                <input id="calcSub1" class="input tabular" type="number" min="0" max="30" step="1" value="24" aria-label="1-fan to‘g‘ri javoblar soni" />
+                <div id="calcPts1" class="calc-points tabular">74.4</div>
+              </div>
+
+              <div class="calc-row">
+                <div>
+                  <div class="calc-subject-name">2-asosiy fan</div>
+                  <div class="calc-subject-coef">2.1 ball × maksimal 30 ta savol (63.0 ballgacha)</div>
+                </div>
+                <input id="calcSub2" class="input tabular" type="number" min="0" max="30" step="1" value="21" aria-label="2-fan to‘g‘ri javoblar soni" />
+                <div id="calcPts2" class="calc-points tabular">44.1</div>
+              </div>
+
+              <div class="calc-row">
+                <div>
+                  <div class="calc-subject-name">Majburiy fan: Ona tili</div>
+                  <div class="calc-subject-coef">1.1 ball × maksimal 10 ta savol (11.0 ballgacha)</div>
+                </div>
+                <input id="calcMand1" class="input tabular" type="number" min="0" max="10" step="1" value="8" aria-label="Ona tili to‘g‘ri javoblar soni" />
+                <div id="calcPtsM1" class="calc-points tabular">8.8</div>
+              </div>
+
+              <div class="calc-row">
+                <div>
+                  <div class="calc-subject-name">Majburiy fan: Matematika</div>
+                  <div class="calc-subject-coef">1.1 ball × maksimal 10 ta savol (11.0 ballgacha)</div>
+                </div>
+                <input id="calcMand2" class="input tabular" type="number" min="0" max="10" step="1" value="7" aria-label="Matematika majburiy to‘g‘ri javoblar soni" />
+                <div id="calcPtsM2" class="calc-points tabular">7.7</div>
+              </div>
+
+              <div class="calc-row">
+                <div>
+                  <div class="calc-subject-name">Majburiy fan: O‘zbekiston tarixi</div>
+                  <div class="calc-subject-coef">1.1 ball × maksimal 10 ta savol (11.0 ballgacha)</div>
+                </div>
+                <input id="calcMand3" class="input tabular" type="number" min="0" max="10" step="1" value="7" aria-label="Tarix majburiy to‘g‘ri javoblar soni" />
+                <div id="calcPtsM3" class="calc-points tabular">7.7</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Natija va maqsad bilan solishtirish</h2>
+                  <p id="calcTargetLabel" class="card-desc">TATU — Dasturiy injiniring</p>
+                </div>
+              </div>
+
+              <div class="calc-total-display">
+                <div>
+                  <div class="kpi-label">Umumiy hisoblangan ball</div>
+                  <div id="calcTotalScore" class="calc-big-score tabular">142.7</div>
+                </div>
+                <span id="calcZoneBadge" class="status-tag status-prep">Tayyorgarlik zarur</span>
+              </div>
+
+              <div class="progress-track">
+                <div id="calcProgressBar" class="progress-fill" style="width: 75%;"></div>
+              </div>
+
+              <div class="calc-compare-list">
+                <div class="calc-compare-row">
+                  <span>Kontrakt chegarasi:</span>
+                  <strong id="calcContractDiff" class="tabular">151.2 (-8.5 ball)</strong>
+                </div>
+                <div class="calc-compare-row">
+                  <span>Grant chegarasi:</span>
+                  <strong id="calcGrantDiff" class="tabular">174.6 (-31.9 ball)</strong>
+                </div>
+                <div class="calc-compare-row">
+                  <span>Maksimal ball ulushi:</span>
+                  <strong id="calcMaxPct" class="tabular">75.5% / 189.0</strong>
+                </div>
+              </div>
+
+              <p id="calcAdvice" class="ai-feedback-text" style="margin-bottom: 18px;"></p>
+
+              <button id="saveCalcScoreBtn" type="button" class="btn-primary" style="width: 100%;">
+                Joriy ball sifatida saqlash
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: QUIZ -->
+        <section id="tab-quiz" class="tab-panel">
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header" style="margin-bottom: 0;">
+              <div>
+                <h2 class="card-title">Abituriyent tayyorgarlik diagnostikasi (5 savol)</h2>
+                <p class="card-desc">Strategiya, ball taqsimoti va kunlik intizom bo‘yicha bilimingizni tekshiring — natija tayyorgarlik indeksini yangilaydi.</p>
+              </div>
+              <span id="quizLastResult" class="ai-output-meta tabular"></span>
+            </div>
+          </div>
+
+          <form id="quizForm">
+            <div id="quizList" class="quiz-list"></div>
+
+            <div class="card quiz-summary">
+              <div>
+                <strong id="quizResultTitle" style="font-size: 16px;">Javoblarni belgilab, natijani tekshiring</strong>
+                <p id="quizResultDesc" class="card-desc" style="margin-top: 2px;">Har bir to‘g‘ri javob tayyorgarlik indeksiga ijobiy ta’sir qiladi.</p>
+              </div>
+              <div class="form-actions" style="margin-top: 0;">
+                <button id="quizResetBtn" type="button" class="btn-secondary">Qayta yechish</button>
+                <button type="submit" class="btn-primary">Testni tekshirish</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- TAB 6: PREMIUM -->
+        <section id="tab-premium" class="tab-panel">
+          <div class="card" style="margin-bottom: 18px;">
+            <div class="card-header" style="margin-bottom: 0;">
+              <div>
+                <h2 class="card-title">Tarif rejalari va imkoniyatlar</h2>
+                <p class="card-desc">Barcha narxlar yuqoridagi valyuta tanloviga mos ravishda avtomatik hisoblanadi (bazaviy narx: $12.00 / oy).</p>
+              </div>
+              <span id="premiumCurrentBadge" class="status-tag status-contract">Faol tarif: Oddiy</span>
+            </div>
+          </div>
+
+          <div class="pricing-grid">
+            <!-- Free Plan -->
+            <div class="pricing-card">
+              <div>
+                <div class="meta-line">
+                  <span>Boshlang‘ich daraja</span>
+                </div>
+                <h3 style="margin: 6px 0 0; font-size: 20px;">Oddiy (Bepul)</h3>
+                <div id="freePriceDisplay" class="price-amount tabular">$0.00 <span style="font-size: 14px; font-weight: 500; color: var(--text-muted);">/ oy</span></div>
+                <p class="card-desc" style="margin-bottom: 18px;">Asosiy kalkulyator va boshlang‘ich kunlik nazorat uchun.</p>
+
+                <ul class="feature-matrix">
+                  <li>
+                    <span class="feature-name">OTMlar katalogi</span>
+                    <span class="feature-val tabular">Maksimal 4 ta OTM</span>
+                  </li>
+                  <li>
+                    <span class="feature-name">Kunlik vazifalar</span>
+                    <span class="feature-val tabular">Maksimal 3 ta vazifa</span>
+                  </li>
+                  <li>
+                    <span class="feature-name">Bugungi AI o‘quv rejasi</span>
+                    <span class="feature-val tabular">Kuniga 2 martagacha</span>
+                  </li>
+                  <li>
+                    <span class="feature-name">Kunlik nazorat jurnali</span>
+                    <span class="feature-val tabular">So‘nggi 3 ta yozuv</span>
+                  </li>
+                  <li>
+                    <span class="feature-name">Ball kalkulyatori va mini-test</span>
+                    <span class="feature-val">To‘liq ochiq</span>
+                  </li>
+                </ul>
+              </div>
+
+              <button id="selectFreeBtn" type="button" class="btn-secondary" style="width: 100%;">Oddiy tarifga o‘tish</button>
+            </div>
+
+            <!-- Premium Plan -->
+            <div class="pricing-card featured">
+              <div>
+                <div class="meta-line">
+                  <span style="color: var(--accent); font-weight: 600;">Tavsiya etiladi</span>
+                  <span class="meta-sep">·</span>
+                  <span>To‘liq nazorat</span>
+                </div>
+                <h3 style="margin: 6px 0 0; font-size: 20px;">Premium (Pro)</h3>
+                <div id="premiumPriceDisplay" class="price-amount tabular">$12.00 <span style="font-size: 14px; font-weight: 500; color: var(--text-muted);">/ oy</span></div>
+                <p id="premiumEquivNote" class="card-desc" style="margin-bottom: 18px;">Bazaviy narx: $12.00 / oy. Barcha cheklovlarni olib tashlaydi.</p>
+
+                <ul class="feature-matrix">
+                  <li>
+                    <span class="feature-name">OTMlar katalogi</span>
+                    <span class="feature-val" style="color: var(--success);">Cheksiz (barcha OTMlar)</span>
+                  </li>
+                  <li>
+                    <span class="feature-name">Kunlik vazifalar</span>
+                    <span class="feature-val" style="color: var(--success);">Cheksiz vazifalar</span>
+                  </li>
+                  <li>
+                    <span class="feature-name">Bugungi AI o‘quv rejasi</span>
+                    <span class="feature-val" style="color: var(--success);">Cheksiz AI rejalar</span>
+                  </li>
+                  <li>
+                    <span class="feature-name">Kunlik nazorat jurnali</span>
+                    <span class="feature-val" style="color: var(--success);">To‘liq tarix</span>
+                  </li>
+                  <li>
+                    <span class="feature-name">Ball kalkulyatori va mini-test</span>
+                    <span class="feature-val" style="color: var(--success);">To‘liq + chuqur tahlil</span>
+                  </li>
+                </ul>
+              </div>
+
+              <button id="activatePremiumBtn" type="button" class="btn-primary" style="width: 100%;">Premium obunani faollashtirish</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (replaces browser confirm) -->
+  <div id="resetModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-box">
+      <h3 id="resetModalTitle" class="modal-title">Ma'lumotlarni tiklash</h3>
+      <p class="modal-desc">Barcha kiritilgan ballar, vazifalar, AI reja hisoblagichi va nazorat yozuvlari boshlang‘ich holatiga qaytariladi. Davom etasizmi?</p>
+      <div class="modal-actions">
+        <button id="cancelResetBtn" type="button" class="btn-secondary">Bekor qilish</button>
+        <button id="confirmResetBtn" type="button" class="btn-primary">Ha, tiklash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'uniqadam_ai_state_v1';
+
+      var UNIVERSITIES = [
+        {
+          id: 'tatu-di',
+          name: 'TATU — Dasturiy injiniring',
+          category: 'IT va Muhandislik',
+          region: 'Toshkent',
+          grant: 174.6,
+          contract: 151.2,
+          subjects: 'Matematika (3.1) · Fizika (2.1)',
+          tip: 'Matematikadan parametrli va logarifmik masalalarni 25+ darajaga olib chiqish grant imkoniyatini keskin oshiradi.'
+        },
+        {
+          id: 'ozmu-am',
+          name: 'O‘zMU — Amaliy matematika',
+          category: 'IT va Muhandislik',
+          region: 'Toshkent',
+          grant: 168.4,
+          contract: 142.8,
+          subjects: 'Matematika (3.1) · Fizika (2.1)',
+          tip: 'Har hafta kamida 2 marta 90 daqiqalik aralash test yechib, vaqt taqsimotini mashq qiling.'
+        },
+        {
+          id: 'tdtu-en',
+          name: 'TDTU — Energetika muhandisligi',
+          category: 'IT va Muhandislik',
+          region: 'Toshkent',
+          grant: 154.0,
+          contract: 128.5,
+          subjects: 'Matematika (3.1) · Fizika (2.1)',
+          tip: 'Fizikadan elektr va mexanika boblaridagi formula bog‘liqliklarini konspekt qilib yodlash samarali.'
+        },
+        {
+          id: 'tta-dav',
+          name: 'Toshkent Tibbiyot Akademiyasi — Davolash ishi',
+          category: 'Tibbiyot',
+          region: 'Toshkent',
+          grant: 181.2,
+          contract: 162.4,
+          subjects: 'Biologiya (3.1) · Kimyo (2.1)',
+          tip: 'Biologiyada genetika va anatomiya jadvallari, kimyoda esa masala yechish tezligi hal qiluvchi ahamiyatga ega.'
+        },
+        {
+          id: 'samdtu-st',
+          name: 'SamDTU — Stomatologiya',
+          category: 'Tibbiyot',
+          region: 'Samarqand',
+          grant: 176.8,
+          contract: 156.0,
+          subjects: 'Biologiya (3.1) · Kimyo (2.1)',
+          tip: 'Majburiy fanlardagi 30 ta savoldan kamida 26+ ball yig‘ish asosiy fanlardagi bosimni yengillashtiradi.'
+        },
+        {
+          id: 'tdiu-iq',
+          name: 'TDIU — Iqtisodiyot va moliya',
+          category: 'Iqtisod va Biznes',
+          region: 'Toshkent',
+          grant: 171.5,
+          contract: 149.0,
+          subjects: 'Matematika (3.1) · Ingliz tili (2.1)',
+          tip: 'Ingliz tili reading qismida kalit so‘zlar bilan ishlash orqali 25+ to‘g‘ri javobga chiqish mumkin.'
+        },
+        {
+          id: 'buxdu-mn',
+          name: 'BuxDU — Menejment va biznes',
+          category: 'Iqtisod va Biznes',
+          region: 'Buxoro',
+          grant: 152.3,
+          contract: 126.4,
+          subjects: 'Matematika (3.1) · Ingliz tili (2.1)',
+          tip: 'Matematikadan foiz, progressiya va funksiyalar bo‘yicha xatolar daftarini yuritib boring.'
+        },
+        {
+          id: 'tdyu-hq',
+          name: 'TDYU — Yurisprudensiya',
+          category: 'Huquq va Xalqaro',
+          region: 'Toshkent',
+          grant: 183.5,
+          contract: 165.8,
+          subjects: 'Tarix (3.1) · Huquqshunoslik (2.1)',
+          tip: 'Konstitutsiya moddalari va tarixiy sanalarni davrlar kesimida taqqoslab takrorlang.'
+        },
+        {
+          id: 'samdu-xm',
+          name: 'SamDU — Xalqaro munosabatlar',
+          category: 'Huquq va Xalqaro',
+          region: 'Samarqand',
+          grant: 169.0,
+          contract: 146.5,
+          subjects: 'Tarix (3.1) · Ingliz tili (2.1)',
+          tip: 'Jahon tarixi va O‘zbekiston tarixidagi parallel voqealarni xronologiya jadvalida birga o‘rganing.'
+        },
+        {
+          id: 'ozdjtu-fl',
+          name: 'O‘zDJTU — Xorijiy til va adabiyot',
+          category: 'Pedagogika va Filologiya',
+          region: 'Toshkent',
+          grant: 166.2,
+          contract: 141.0,
+          subjects: 'Ingliz tili (3.1) · Ona tili (2.1)',
+          tip: 'Ona tili sintaksis va punktuatsiya qoidalarini misollar orqali mustahkamlash ballni barqaror oshiradi.'
+        },
+        {
+          id: 'fardu-pd',
+          name: 'FarDU — Matematika va informatika ta’limi',
+          category: 'Pedagogika va Filologiya',
+          region: 'Farg‘ona vodiysi',
+          grant: 148.6,
+          contract: 121.0,
+          subjects: 'Matematika (3.1) · Fizika (2.1)',
+          tip: 'Kuniga kamida 25 ta test va 10 ta xato savol tahlili bilan 2 oyda +20 ball qo‘shish mumkin.'
+        },
+        {
+          id: 'andmi-av',
+          name: 'AndMI — Avtomobilsozlik va texnologiya',
+          category: 'IT va Muhandislik',
+          region: 'Farg‘ona vodiysi',
+          grant: 145.4,
+          contract: 118.2,
+          subjects: 'Matematika (3.1) · Fizika (2.1)',
+          tip: 'Asosiy formulalar to‘plamini har kuni ertalab 15 daqiqa ko‘zdan kechirish xotirani mustahkamlaydi.'
+        }
+      ];
+
+      var QUIZ_QUESTIONS = [
+        {
+          id: 'q1',
+          question: '1. Qaysi fan blokidagi 1 ta to‘g‘ri javob umumiy kirish balliga eng katta hissa qo‘shadi?',
+          options: [
+            '1-asosiy fan (3.1 ball)',
+            '2-asosiy fan (2.1 ball)',
+            'Majburiy fanlar (1.1 ball)',
+            'Barcha fanlar bir xil ball beradi'
+          ],
+          correct: 0,
+          explain: '1-asosiy fan har bir to‘g‘ri javob uchun 3.1 ball beradi, bu majburiy fandan deyarli 3 barobar ko‘p.'
+        },
+        {
+          id: 'q2',
+          question: '2. Ballni barqaror oshirish uchun kunlik tayyorgarlikda qaysi odat eng samarali hisoblanadi?',
+          options: [
+            'Faqat haftada bir marta 10 soat o‘qish',
+            'Har kuni belgilangan soatda o‘qish va xato savollarni alohida tahlil qilish',
+            'Xato qilingan testlarni o‘tkazib yuborish',
+            'Faqat oson mavzularni qayta-qayta o‘qish'
+          ],
+          correct: 1,
+          explain: 'Muntazam kunlik o‘qish va xatolar ustida ishlash bilimdagi bo‘shliqlarni eng tez yopadi.'
+        },
+        {
+          id: 'q3',
+          question: '3. OTMga hujjat topshirishda maqsad ballini tanlashda qanday zaxira (margin) olish tavsiya etiladi?',
+          options: [
+            'O‘tgan yilgi o‘tish ballidan 10 ball past',
+            'O‘tgan yilgi ball bilan teng bo‘lishi yetarli',
+            'O‘tgan yilgi chegaradan kamida +5–8 ball yuqori',
+            'Hisob-kitob qilish shart emas'
+          ],
+          correct: 2,
+          explain: 'Har yili raqobat o‘zgarishi mumkinligi sababli kamida 5–8 ballik zaxira xavfsiz ustunlik beradi.'
+        },
+        {
+          id: 'q4',
+          question: '4. "Xatolar tahlili" (Error analysis) deganda nimani tushunish kerak?',
+          options: [
+            'Test javoblarini shunchaki yodlab olish',
+            'Nima uchun xato qilinganini aniqlab, qoida yoki formulani qayta mustahkamlash',
+            'Faqat to‘g‘ri chiqqan savollarni sanash',
+            'Keyingi testga qadar kutib turish'
+          ],
+          correct: 1,
+          explain: 'Xatoning sababini (bilim yetishmovchiligi, diqqatsizlik yoki vaqt yetmasligi) aniqlash qayta xatoni kamaytiradi.'
+        },
+        {
+          id: 'q5',
+          question: '5. To‘liq blokli sinov testini (90 ta savol) qanday sharoitda yechish eng foydali?',
+          options: [
+            'Vaqtni cheklamasdan, tanaffuslar bilan 2 kunda',
+            'Imtihondagi kabi aniq 3 soatlik taymer va varaq bilan',
+            'Darslikni yoniga ochib qo‘yib',
+            'Faqat 1-fanni yechib to‘xtatish'
+          ],
+          correct: 1,
+          explain: 'Haqiqiy imtihon vaqtiga mos 3 soatlik simulyatsiya stressni kamaytiradi va tezlikni oshiradi.'
+        }
+      ];
+
+      var CURRENCIES = {
+        USD: { symbol: '$', rate: 1, decimals: 2, label: 'USD ($)' },
+        UZS: { symbol: 'so‘m', rate: 12850, decimals: 0, label: 'UZS (so‘m)' },
+        RUB: { symbol: '₽', rate: 95, decimals: 0, label: 'RUB (₽)' },
+        EUR: { symbol: '€', rate: 0.92, decimals: 2, label: 'EUR (€)' }
+      };
+
+      var TAB_META = {
+        overview: {
+          title: 'Bosh sahifa',
+          subtitle: 'Kunlik tayyorgarlik holati va AI murabbiy tahlili'
+        },
+        universities: {
+          title: 'Universitetlar',
+          subtitle: 'OTMlar kesimidagi grant va kontrakt o‘tish ballari'
+        },
+        tracker: {
+          title: 'Kunlik nazorat',
+          subtitle: 'Vazifalar ro‘yxati va o‘qish sessiyalari jurnali'
+        },
+        calculator: {
+          title: 'Ball kalkulyatori',
+          subtitle: '189.0 ballik tizim bo‘yicha aniq hisob-kitob'
+        },
+        quiz: {
+          title: 'Mini-test',
+          subtitle: '5 savollik tayyorgarlik diagnostikasi'
+        },
+        premium: {
+          title: 'Premium obuna',
+          subtitle: 'Cheksiz OTM, vazifa, AI reja va to‘liq jurnal tarixi'
+        }
+      };
+
+      function getTodayKey() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1).padStart(2, '0');
+        var d = String(now.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + d;
+      }
+
+      function getTodayWeekdayIndex() {
+        var day = new Date().getDay(); // 0=Sun .. 6=Sat
+        return day === 0 ? 6 : day - 1; // 0=Du .. 6=Ya
+      }
+
+      function createDefaultState() {
+        var todayKey = getTodayKey();
+        return {
+          activeTab: 'overview',
+          currency: 'USD',
+          isPremium: false,
+          targetUniId: 'tatu-di',
+          currentScore: 142.7,
+          dailyGoalHours: 5.0,
+          hoursToday: 3.5,
+          calc: {
+            sub1: 24,
+            sub2: 21,
+            mand1: 8,
+            mand2: 7,
+            mand3: 7
+          },
+          weekHours: [4.5, 5.0, 3.5, 4.0, 5.5, 2.5, 3.5],
+          tasks: [
+            { id: 't1', text: 'Matematikadan 30 ta logarifm testini yechish', tag: '1-fan', done: true },
+            { id: 't2', text: 'Fizikadan elektr toki bo‘yicha xatolarni tahlil qilish', tag: '2-fan', done: false },
+            { id: 't3', text: 'Majburiy tarix: 15 ta sana va shaxslarni takrorlash', tag: 'Majburiy', done: false }
+          ],
+          checkins: [
+            {
+              id: 'c1',
+              date: todayKey + ' · 18:30',
+              hours: 3.5,
+              mood: 'normal',
+              topic: 'Logarifmik tenglamalar va 30 talik blok test',
+              mainDone: true,
+              note: 'Barqaror natija. Matematika (3.1 ballik blok) ustida yana 1 soat xato tahlili qilsangiz, kontrakt chegarasiga juda yaqinlashasiz.'
+            },
+            {
+              id: 'c2',
+              date: 'Kecha · 20:15',
+              hours: 4.5,
+              mood: 'tetik',
+              topic: 'Mexanika masalalari va Ona tili sintaksisi',
+              mainDone: true,
+              note: 'A’lo intizom! Kunlik reja to‘liq bajarildi. Ertalabki takrorlash tezlikni oshiradi.'
+            },
+            {
+              id: 'c3',
+              date: '2 kun oldin · 19:40',
+              hours: 3.0,
+              mood: 'charchagan',
+              topic: 'Majburiy fanlar aralash mashqi',
+              mainDone: false,
+              note: 'Charchoq sezilganda qisqa 25 daqiqalik bloklar bilan o‘qib, uyqu rejimini tiklash tavsiya etiladi.'
+            },
+            {
+              id: 'c4',
+              date: '3 kun oldin · 17:50',
+              hours: 5.0,
+              mood: 'tetik',
+              topic: 'To‘liq 90 talik sinov testi va tahlil',
+              mainDone: true,
+              note: 'To‘liq imtihon simulyatsiyasi muvaffaqiyatli o‘tdi. Xato savollarni qayta yechishni davom ettiring.'
+            }
+          ],
+          aiPlansDate: todayKey,
+          aiPlansTodayCount: 0,
+          lastCoachFeedback: null,
+          lastAiPlan: null,
+          quizAnswers: {},
+          quizScore: null
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          var parsed = JSON.parse(raw);
+          var def = createDefaultState();
+          var merged = Object.assign({}, def, parsed);
+          merged.calc = Object.assign({}, def.calc, parsed.calc || {});
+          if (!Array.isArray(merged.weekHours) || merged.weekHours.length !== 7) {
+            merged.weekHours = def.weekHours.slice();
+          }
+          if (!Array.isArray(merged.tasks)) merged.tasks = def.tasks.slice();
+          if (!Array.isArray(merged.checkins)) merged.checkins = def.checkins.slice();
+          if (merged.aiPlansDate !== getTodayKey()) {
+            merged.aiPlansDate = getTodayKey();
+            merged.aiPlansTodayCount = 0;
+          }
+          return merged;
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      var state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Storage cheklovi bo'lsa ilova ishlashda davom etadi
+        }
+      }
+
+      function getTargetUni() {
+        return UNIVERSITIES.find(function (u) { return u.id === state.targetUniId; }) || UNIVERSITIES[0];
+      }
+
+      function formatPrice(usdAmount, currencyCode) {
+        var cfg = CURRENCIES[currencyCode] || CURRENCIES.USD;
+        var converted = usdAmount * cfg.rate;
+        if (currencyCode === 'UZS' || currencyCode === 'RUB') {
+          var rounded = Math.round(converted);
+          var spaced = rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+          return spaced + ' ' + cfg.symbol;
+        }
+        if (currencyCode === 'EUR') {
+          return cfg.symbol + converted.toFixed(cfg.decimals);
+        }
+        return cfg.symbol + converted.toFixed(cfg.decimals);
+      }
+
+      function calculateReadinessIndex() {
+        var uni = getTargetUni();
+        var scoreRatio = Math.min(1, state.currentScore / uni.grant) * 55;
+        var activeDays = state.weekHours.filter(function (h) { return h >= 2; }).length;
+        var disciplineRatio = (activeDays / 7) * 20;
+        var taskRatio = state.tasks.length > 0
+          ? (state.tasks.filter(function (t) { return t.done; }).length / state.tasks.length) * 15
+          : 7.5;
+        var quizRatio = state.quizScore !== null ? (state.quizScore / 5) * 10 : 5;
+        return Math.min(100, Math.max(12, Math.round(scoreRatio + disciplineRatio + taskRatio + quizRatio)));
+      }
+
+      function showToast(message, type) {
+        var stack = document.getElementById('toastStack');
+        var el = document.createElement('div');
+        el.className = 'toast ' + (type || 'success');
+        el.textContent = message;
+        stack.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          el.style.transition = 'opacity 160ms ease, transform 160ms ease';
+          setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 180);
+        }, 3200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function switchTab(tabName) {
+        if (!TAB_META[tabName]) tabName = 'overview';
+        state.activeTab = tabName;
+        saveState();
+
+        var navBtns = document.querySelectorAll('.nav-btn[data-tab]');
+        navBtns.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+        });
+
+        var panels = document.querySelectorAll('.tab-panel');
+        panels.forEach(function (panel) {
+          panel.classList.toggle('active', panel.id === 'tab-' + tabName);
+        });
+
+        document.getElementById('pageTitle').textContent = TAB_META[tabName].title;
+        document.getElementById('pageSubtitle').textContent = TAB_META[tabName].subtitle;
+
+        closeMobileDrawer();
+      }
+
+      function openMobileDrawer() {
+        document.getElementById('sidebar').classList.add('open');
+        document.getElementById('drawerBackdrop').classList.add('open');
+      }
+
+      function closeMobileDrawer() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('drawerBackdrop').classList.remove('open');
+      }
+
+      function getScoreStatusInfo(score, uni) {
+        if (score >= uni.grant) {
+          return {
+            label: 'Grant zonasi',
+            cls: 'status-grant',
+            gapValue: '+' + (score - uni.grant).toFixed(1),
+            hint: 'Grant chegarasidan +' + (score - uni.grant).toFixed(1) + ' ball yuqorisiz'
+          };
+        }
+        if (score >= uni.contract) {
+          return {
+            label: 'Kontrakt zonasi',
+            cls: 'status-contract',
+            gapValue: '-' + (uni.grant - score).toFixed(1),
+            hint: 'Grantgacha yana ' + (uni.grant - score).toFixed(1) + ' ball kerak'
+          };
+        }
+        return {
+          label: 'Tayyorgarlik zarur',
+          cls: 'status-prep',
+          gapValue: '-' + (uni.grant - score).toFixed(1),
+          hint: 'Kontraktgacha ' + (uni.contract - score).toFixed(1) + ' · Grantgacha ' + (uni.grant - score).toFixed(1) + ' ball'
+        };
+      }
+
+      function renderSidebarAndTopbar() {
+        var uni = getTargetUni();
+        document.getElementById('sidebarGoalName').textContent = uni.name;
+        document.getElementById('sidebarGoalGrant').textContent = uni.grant.toFixed(1);
+        document.getElementById('sidebarGoalContract').textContent = uni.contract.toFixed(1);
+        document.getElementById('sidebarPlanLabel').textContent = state.isPremium ? 'Premium' : 'Oddiy';
+
+        document.getElementById('navUniCount').textContent = String(UNIVERSITIES.length);
+        var doneTasks = state.tasks.filter(function (t) { return t.done; }).length;
+        document.getElementById('navTaskCount').textContent = doneTasks + '/' + state.tasks.length;
+
+        document.getElementById('currencySwitcher').value = state.currency;
+        document.getElementById('topbarScoreValue').textContent = state.currentScore.toFixed(1);
+      }
+
+      function renderOverview() {
+        var uni = getTargetUni();
+        var status = getScoreStatusInfo(state.currentScore, uni);
+        var readiness = calculateReadinessIndex();
+
+        document.getElementById('kpiGrantScore').textContent = uni.grant.toFixed(1);
+        document.getElementById('kpiTargetName').textContent = uni.name;
+        document.getElementById('kpiScoreGap').textContent = status.gapValue;
+
+        var gapBadge = document.getElementById('kpiGapStatus');
+        gapBadge.textContent = status.label;
+        gapBadge.className = 'status-tag ' + status.cls;
+
+        document.getElementById('kpiContractRef').textContent = 'Kontrakt: ' + uni.contract.toFixed(1);
+        document.getElementById('kpiHoursToday').textContent = state.hoursToday.toFixed(1) + ' / ' + state.dailyGoalHours.toFixed(1) + ' soat';
+        document.getElementById('coachHours').value = state.hoursToday;
+        document.getElementById('kpiHoursNote').textContent = state.hoursToday >= state.dailyGoalHours
+          ? 'Kunlik maqsad bajarildi'
+          : 'Yana ' + (state.dailyGoalHours - state.hoursToday).toFixed(1) + ' soat tavsiya etiladi';
+
+        document.getElementById('kpiReadiness').textContent = readiness + '%';
+        document.getElementById('kpiReadinessNote').textContent = readiness >= 80
+          ? 'Yuqori tayyorgarlik sur’ati'
+          : (readiness >= 60 ? 'Barqaror o‘sish bosqichi' : 'Kunlik nazoratni kuchaytiring');
+
+        // AI quota
+        var quotaEl = document.getElementById('aiQuotaText');
+        if (state.isPremium) {
+          quotaEl.textContent = 'Premium: cheksiz kunlik AI reja';
+        } else {
+          quotaEl.textContent = 'Bugun: ' + state.aiPlansTodayCount + ' / 2 ta bepul reja';
+        }
+
+        // Target University Progress Card
+        document.getElementById('overviewUniTitle').textContent = uni.name;
+        document.getElementById('overviewUniMeta').textContent = uni.category + ' · ' + uni.region + ' · ' + uni.subjects;
+        document.getElementById('overviewCurrScore').textContent = state.currentScore.toFixed(1);
+        document.getElementById('overviewContractScore').textContent = uni.contract.toFixed(1);
+        document.getElementById('overviewGrantScore').textContent = uni.grant.toFixed(1);
+
+        var pct = Math.min(100, Math.max(0, (state.currentScore / uni.grant) * 100));
+        var bar = document.getElementById('overviewProgressBar');
+        bar.style.width = pct.toFixed(1) + '%';
+        bar.className = 'progress-fill ' + (state.currentScore >= uni.grant ? 'grant' : (state.currentScore >= uni.contract ? 'contract' : ''));
+        document.getElementById('overviewProgressPct').textContent = pct.toFixed(1) + '% grant marrasidan';
+        document.getElementById('overviewProgressHint').textContent = status.hint;
+        document.getElementById('overviewUniTip').textContent = 'Tavsiya: ' + uni.tip;
+
+        // 7-day grid
+        var days = ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
+        var todayIdx = getTodayWeekdayIndex();
+        var weekGrid = document.getElementById('weekGrid');
+        var totalWeek = 0;
+        var html = '';
+        for (var i = 0; i < 7; i++) {
+          var hrs = Number(state.weekHours[i] || 0);
+          totalWeek += hrs;
+          var isDone = hrs >= 2.5;
+          var isToday = i === todayIdx;
+          html += '<button type="button" class="day-cell' + (isDone ? ' done' : '') + (isToday ? ' today' : '') + '" data-day-index="' + i + '" title="Soatni tahrirlash uchun bosing">' +
+            '<span class="day-name">' + days[i] + '</span>' +
+            '<span class="day-hours tabular">' + hrs.toFixed(1) + 's</span>' +
+          '</button>';
+        }
+        weekGrid.innerHTML = html;
+        document.getElementById('weekTotalHours').textContent = totalWeek.toFixed(1) + ' soat';
+
+        // Last coach feedback
+        var fbBox = document.getElementById('coachFeedbackBox');
+        if (state.lastCoachFeedback) {
+          fbBox.style.display = 'block';
+          document.getElementById('coachFeedbackTime').textContent = state.lastCoachFeedback.time;
+          document.getElementById('coachFeedbackText').textContent = state.lastCoachFeedback.text;
+        } else {
+          fbBox.style.display = 'none';
+        }
+
+        // Last AI plan
+        var planBox = document.getElementById('aiPlanBox');
+        if (state.lastAiPlan && Array.isArray(state.lastAiPlan.steps)) {
+          planBox.style.display = 'block';
+          document.getElementById('aiPlanTargetMeta').textContent = state.lastAiPlan.meta;
+          document.getElementById('aiPlanSteps').innerHTML = state.lastAiPlan.steps.map(function (st) {
+            return '<li class="plan-step-item">' +
+              '<span class="plan-step-time">' + escapeHtml(st.time) + '</span>' +
+              '<div>' +
+                '<p class="plan-step-title">' + escapeHtml(st.title) + '</p>' +
+                '<p class="plan-step-detail">' + escapeHtml(st.detail) + '</p>' +
+              '</div>' +
+            '</li>';
+          }).join('');
+        } else {
+          planBox.style.display = 'none';
+        }
+      }
+
+      function generateCoachFeedbackText(hours, mood, topic, mainDone, uni) {
+        var gap = uni.grant - state.currentScore;
+        var moodAdvice = '';
+        if (mood === 'charchagan') {
+          moodAdvice = 'Charchoq alomatlari bo‘lganda 25 daqiqa diqqat + 5 daqiqa tanaffus usulida ishlang va uyquni 7–8 soatga yetkazing.';
+        } else if (mood === 'tetik') {
+          moodAdvice = 'Tetik holatdan foydalanib, aynan 3.1 ballik 1-fan bo‘yicha murakkab masalalarga urg‘u bering.';
+        } else {
+          moodAdvice = 'Barqaror ritm saqlanmoqda — tezlikni yo‘qotmasdan har kuni xato savollarni qayta ishlang.';
+        }
+
+        var hourEval = hours >= state.dailyGoalHours
+          ? 'Bugungi ' + hours.toFixed(1) + ' soatlik o‘qish rejangizni to‘liq qopladi.'
+          : 'Bugun ' + hours.toFixed(1) + ' soat o‘qidingiz; ertaga yana ' + (state.dailyGoalHours - hours).toFixed(1) + ' soat qo‘shish balansni tiklaydi.';
+
+        var taskEval = mainDone
+          ? 'Asosiy vazifa bajarilgani intizom ko‘rsatkichingizni mustahkamladi.'
+          : 'Asosiy vazifa yakunlanmagan — uni ertangi kunning birinchi 45 daqiqasiga qo‘ying.';
+
+        var goalEval = gap <= 0
+          ? uni.name + ' grant marrasidan yuqoridasiz, endi natijani ushlab qolishga e’tibor qarating.'
+          : uni.name + ' grantigacha ' + gap.toFixed(1) + ' ball masofa bor; "' + topic + '" mavzusidagi test tahlili bu farqni qisqartiradi.';
+
+        return hourEval + ' ' + taskEval + ' ' + moodAdvice + ' ' + goalEval;
+      }
+
+      function generateDailyAiPlan() {
+        if (state.aiPlansDate !== getTodayKey()) {
+          state.aiPlansDate = getTodayKey();
+          state.aiPlansTodayCount = 0;
+        }
+        if (!state.isPremium && state.aiPlansTodayCount >= 2) {
+          showToast('Oddiy tarifda kuniga 2 ta AI reja limiti tugadi. Premium orqali cheksiz oching.', 'warning');
+          return;
+        }
+
+        var uni = getTargetUni();
+        var mood = document.getElementById('coachMood').value;
+        var topic = document.getElementById('coachTopic').value.trim() || 'Asosiy fanlar bo‘yicha aralash test';
+        var weakMand = state.calc.mand1 <= state.calc.mand2 && state.calc.mand1 <= state.calc.mand3
+          ? 'Ona tili'
+          : (state.calc.mand2 <= state.calc.mand3 ? 'Matematika (majburiy)' : 'O‘zbekiston tarixi');
+
+        var intensityNote = mood === 'charchagan'
+          ? 'Yengilroq 40 daqiqalik bloklar, oraliqda 10 daqiqa dam olish bilan.'
+          : 'To‘liq diqqat rejimida taymer bilan.';
+
+        var steps = [
+          {
+            time: '1-bosqich · 50 daq',
+            title: '1-asosiy fan (3.1 ball): Chuqur mavzu va misollar',
+            detail: '"' + topic + '" bo‘yicha 15 ta murakkab test yeching. ' + intensityNote
+          },
+          {
+            time: '2-bosqich · 45 daq',
+            title: '2-asosiy fan (2.1 ball): Tezkor test bloki',
+            detail: uni.subjects + ' talabiga mos 20 ta testni vaqt nazorati bilan ishlang.'
+          },
+          {
+            time: '3-bosqich · 30 daq',
+            title: 'Majburiy fanlar: ' + weakMand + ' mustahkamlash',
+            detail: 'Eng kam ball berayotgan majburiy fandan 10 ta asosiy savol va qoidalarni takrorlang.'
+          },
+          {
+            time: '4-bosqich · 25 daq',
+            title: 'Xatolar tahlili va ertangi reja',
+            detail: 'Bugun xato chiqqan barcha savollarni daftarga ko‘chirib, yechim qadamini yozib chiqing.'
+          }
+        ];
+
+        state.aiPlansTodayCount += 1;
+        state.lastAiPlan = {
+          meta: uni.name + ' · ' + (mood === 'charchagan' ? 'Tiklanish ritmi' : 'Faol tayyorgarlik'),
+          steps: steps
+        };
+        saveState();
+        renderOverview();
+        showToast('Bugungi 4 bosqichli AI o‘quv rejasi tuzildi!', 'success');
+      }
+
+      function renderUniversities() {
+        var search = document.getElementById('uniSearch').value.trim().toLowerCase();
+        var cat = document.getElementById('uniCategory').value;
+        var reg = document.getElementById('uniRegion').value;
+        var sort = document.getElementById('uniSort').value;
+
+        var filtered = UNIVERSITIES.filter(function (u) {
+          var matchSearch = !search || u.name.toLowerCase().indexOf(search) !== -1 || u.subjects.toLowerCase().indexOf(search) !== -1 || u.region.toLowerCase().indexOf(search) !== -1;
+          var matchCat = cat === 'all' || u.category === cat;
+          var matchReg = reg === 'all' || u.region === reg;
+          return matchSearch && matchCat && matchReg;
+        });
+
+        filtered.sort(function (a, b) {
+          if (sort === 'grant_asc') return a.grant - b.grant;
+          if (sort === 'contract_asc') return a.contract - b.contract;
+          return b.grant - a.grant;
+        });
+
+        var totalMatched = filtered.length;
+        var maxFree = 4;
+        var visible = state.isPremium ? filtered : filtered.slice(0, maxFree);
+
+        document.getElementById('uniShownCounter').textContent = 'Ko‘rsatilmoqda: ' + visible.length + ' / ' + totalMatched + ' ta OTM';
+
+        var grid = document.getElementById('uniGrid');
+        if (visible.length === 0) {
+          grid.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">Tanlangan filtrlar bo‘yicha universitet topilmadi. Qidiruv so‘zini yoki filtrlarni o‘zgartirib ko‘ring.</div>';
+        } else {
+          grid.innerHTML = visible.map(function (u) {
+            var isSelected = u.id === state.targetUniId;
+            return '<article class="uni-card' + (isSelected ? ' selected' : '') + '">' +
+              '<div>' +
+                '<h3 class="uni-title">' + escapeHtml(u.name) + '</h3>' +
+                '<div class="meta-line">' +
+                  '<span>' + escapeHtml(u.category) + '</span>' +
+                  '<span class="meta-sep">·</span>' +
+                  '<span>' + escapeHtml(u.region) + '</span>' +
+                  '<span class="meta-sep">·</span>' +
+                  '<span>' + escapeHtml(u.subjects) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="uni-scores">' +
+                '<div class="uni-score-block">' +
+                  '<span class="uni-score-label">Grant o‘tish balli</span>' +
+                  '<span class="uni-score-val tabular" style="color: var(--success);">' + u.grant.toFixed(1) + '</span>' +
+                '</div>' +
+                '<div class="uni-score-block">' +
+                  '<span class="uni-score-label">Kontrakt o‘tish balli</span>' +
+                  '<span class="uni-score-val tabular" style="color: var(--warning);">' + u.contract.toFixed(1) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<p class="uni-tip">' + escapeHtml(u.tip) + '</p>' +
+              '<button type="button" class="' + (isSelected ? 'btn-secondary' : 'btn-primary') + '" data-select-uni="' + u.id + '">' +
+                (isSelected ? 'Tanlangan maqsad' : 'Maqsad sifatida tanlash') +
+              '</button>' +
+            '</article>';
+          }).join('');
+        }
+
+        var banner = document.getElementById('uniLimitBanner');
+        if (!state.isPremium && totalMatched > maxFree) {
+          banner.style.display = 'flex';
+          document.getElementById('uniLimitText').textContent = 'Oddiy tarifda maksimal 4 ta OTM ko‘rsatiladi. Qolgan ' + (totalMatched - maxFree) + ' ta universitetni ko‘rish uchun Premium obunani faollashtiring.';
+        } else {
+          banner.style.display = 'none';
+        }
+      }
+
+      function renderTracker() {
+        var taskQuota = document.getElementById('taskQuotaMeta');
+        taskQuota.textContent = state.isPremium
+          ? state.tasks.length + ' ta vazifa (cheksiz)'
+          : state.tasks.length + ' / 3 ta bepul vazifa';
+
+        var taskList = document.getElementById('taskList');
+        if (state.tasks.length === 0) {
+          taskList.innerHTML = '<li class="empty-state">Hozircha kunlik vazifa yo‘q. Yuqoridagi forma orqali birinchi vazifani qo‘shing.</li>';
+        } else {
+          taskList.innerHTML = state.tasks.map(function (t) {
+            return '<li class="task-item' + (t.done ? ' done' : '') + '">' +
+              '<label class="task-left">' +
+                '<input type="checkbox" data-toggle-task="' + t.id + '"' + (t.done ? ' checked' : '') + ' />' +
+                '<span class="task-text">' + escapeHtml(t.text) + '</span>' +
+              '</label>' +
+              '<div class="task-meta">' +
+                '<span class="task-tag">' + escapeHtml(t.tag) + '</span>' +
+                '<button type="button" class="icon-btn" data-delete-task="' + t.id + '" aria-label="Vazifani o‘chirish">' +
+                  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>' +
+                '</button>' +
+              '</div>' +
+            '</li>';
+          }).join('');
+        }
+
+        // Check-in Journal
+        var totalCheckins = state.checkins.length;
+        var visibleCheckins = state.isPremium ? state.checkins : state.checkins.slice(0, 3);
+        document.getElementById('checkinQuotaMeta').textContent = state.isPremium
+          ? totalCheckins + ' ta yozuv (to‘liq tarix)'
+          : 'So‘nggi ' + visibleCheckins.length + ' / ' + totalCheckins + ' ta yozuv';
+
+        var moodMap = {
+          tetik: { label: 'Tetik', cls: 'status-grant' },
+          normal: { label: 'Normal', cls: 'status-contract' },
+          charchagan: { label: 'Charchagan', cls: 'status-prep' }
+        };
+
+        var journalList = document.getElementById('journalList');
+        if (visibleCheckins.length === 0) {
+          journalList.innerHTML = '<div class="empty-state">Nazorat jurnali bo‘sh. Bosh sahifadagi AI murabbiy formasidan kunlik hisobot yuboring.</div>';
+        } else {
+          journalList.innerHTML = visibleCheckins.map(function (c) {
+            var m = moodMap[c.mood] || moodMap.normal;
+            return '<div class="journal-item">' +
+              '<div class="journal-top">' +
+                '<div class="meta-line">' +
+                  '<span class="tabular" style="font-weight: 600; color: var(--text-primary);">' + escapeHtml(c.date) + '</span>' +
+                  '<span class="meta-sep">·</span>' +
+                  '<span class="tabular">' + Number(c.hours).toFixed(1) + ' soat</span>' +
+                  '<span class="meta-sep">·</span>' +
+                  '<span>' + (c.mainDone ? 'Asosiy vazifa bajarildi' : 'Qisman bajarildi') + '</span>' +
+                '</div>' +
+                '<span class="status-tag ' + m.cls + '">' + m.label + '</span>' +
+              '</div>' +
+              '<p class="journal-topic">' + escapeHtml(c.topic) + '</p>' +
+              '<p class="journal-note">' + escapeHtml(c.note) + '</p>' +
+            '</div>';
+          }).join('');
+        }
+
+        var banner = document.getElementById('checkinLimitBanner');
+        if (!state.isPremium && totalCheckins > 3) {
+          banner.style.display = 'flex';
+          document.getElementById('checkinLimitText').textContent = 'Oddiy tarifda jurnalning so‘nggi 3 ta yozuvi ko‘rinadi. Qolgan ' + (totalCheckins - 3) + ' ta yozuvni ko‘rish uchun Premium tarifga o‘ting.';
+        } else {
+          banner.style.display = 'none';
+        }
+      }
+
+      function clampInt(val, min, max) {
+        var n = parseInt(val, 10);
+        if (isNaN(n)) return min;
+        return Math.max(min, Math.min(max, n));
+      }
+
+      function renderCalculator() {
+        var c = state.calc;
+        document.getElementById('calcSub1').value = c.sub1;
+        document.getElementById('calcSub2').value = c.sub2;
+        document.getElementById('calcMand1').value = c.mand1;
+        document.getElementById('calcMand2').value = c.mand2;
+        document.getElementById('calcMand3').value = c.mand3;
+
+        var p1 = c.sub1 * 3.1;
+        var p2 = c.sub2 * 2.1;
+        var pm1 = c.mand1 * 1.1;
+        var pm2 = c.mand2 * 1.1;
+        var pm3 = c.mand3 * 1.1;
+        var total = Number((p1 + p2 + pm1 + pm2 + pm3).toFixed(1));
+
+        document.getElementById('calcPts1').textContent = p1.toFixed(1);
+        document.getElementById('calcPts2').textContent = p2.toFixed(1);
+        document.getElementById('calcPtsM1').textContent = pm1.toFixed(1);
+        document.getElementById('calcPtsM2').textContent = pm2.toFixed(1);
+        document.getElementById('calcPtsM3').textContent = pm3.toFixed(1);
+        document.getElementById('calcTotalScore').textContent = total.toFixed(1);
+
+        var uni = getTargetUni();
+        var status = getScoreStatusInfo(total, uni);
+        document.getElementById('calcTargetLabel').textContent = uni.name;
+
+        var badge = document.getElementById('calcZoneBadge');
+        badge.textContent = status.label;
+        badge.className = 'status-tag ' + status.cls;
+
+        var pct = Math.min(100, (total / 189.0) * 100);
+        var bar = document.getElementById('calcProgressBar');
+        bar.style.width = pct.toFixed(1) + '%';
+        bar.className = 'progress-fill ' + (total >= uni.grant ? 'grant' : (total >= uni.contract ? 'contract' : ''));
+
+        var cDiff = total - uni.contract;
+        var gDiff = total - uni.grant;
+        document.getElementById('calcContractDiff').textContent = uni.contract.toFixed(1) + ' (' + (cDiff >= 0 ? '+' : '') + cDiff.toFixed(1) + ' ball)';
+        document.getElementById('calcGrantDiff').textContent = uni.grant.toFixed(1) + ' (' + (gDiff >= 0 ? '+' : '') + gDiff.toFixed(1) + ' ball)';
+        document.getElementById('calcMaxPct').textContent = pct.toFixed(1) + '% / 189.0';
+
+        var advice = '';
+        if (c.sub1 < 25) {
+          advice = '1-asosiy fan (3.1 ball) bo‘yicha +5 ta to‘g‘ri javob sizga birdaniga +15.5 ball olib keladi — asosiy kuchni shu blokka qarating.';
+        } else if (c.mand1 + c.mand2 + c.mand3 < 24) {
+          advice = 'Majburiy fanlardan yana ' + (27 - (c.mand1 + c.mand2 + c.mand3)) + ' ta savolni yechish orqali osonlikcha qo‘shimcha ball to‘plashingiz mumkin.';
+        } else {
+          advice = 'Bloklar muvozanati yaxshi! Endi 2-asosiy fan (2.1 ball) va vaqt nazorati ustida ishlab grant marrasini mustahkamlang.';
+        }
+        document.getElementById('calcAdvice').textContent = advice;
+        return total;
+      }
+
+      function renderQuiz() {
+        var list = document.getElementById('quizList');
+        var graded = state.quizScore !== null;
+
+        list.innerHTML = QUIZ_QUESTIONS.map(function (q) {
+          var selected = state.quizAnswers[q.id];
+          var optsHtml = q.options.map(function (opt, idx) {
+            var cls = 'quiz-opt';
+            if (graded) {
+              if (idx === q.correct) cls += ' correct';
+              else if (selected === idx && idx !== q.correct) cls += ' wrong';
+            }
+            return '<label class="' + cls + '">' +
+              '<input type="radio" name="' + q.id + '" value="' + idx + '"' + (selected === idx ? ' checked' : '') + ' />' +
+              '<span>' + escapeHtml(opt) + '</span>' +
+            '</label>';
+          }).join('');
+
+          var explainHtml = graded
+            ? '<p class="quiz-explain">' + (selected === q.correct ? 'To‘g‘ri: ' : 'Izoh: ') + escapeHtml(q.explain) + '</p>'
+            : '';
+
+          return '<div class="quiz-card">' +
+            '<h3 class="quiz-q">' + escapeHtml(q.question) + '</h3>' +
+            '<div class="quiz-options">' + optsHtml + '</div>' +
+            explainHtml +
+          '</div>';
+        }).join('');
+
+        var lastResEl = document.getElementById('quizLastResult');
+        var resTitle = document.getElementById('quizResultTitle');
+        var resDesc = document.getElementById('quizResultDesc');
+
+        if (graded) {
+          lastResEl.textContent = 'Oxirgi natija: ' + state.quizScore + ' / 5';
+          resTitle.textContent = 'Natija: 5 ta savoldan ' + state.quizScore + ' tasi to‘g‘ri (' + Math.round((state.quizScore / 5) * 100) + '%)';
+          resDesc.textContent = state.quizScore >= 4
+            ? 'Ajoyib strategik bilim! Tayyorgarlik indeksingiz yangilandi.'
+            : 'Yaxshi urinish. Izohlarni ko‘rib chiqib, testni qayta yechishingiz mumkin.';
+        } else {
+          lastResEl.textContent = 'Yechilmagan';
+          resTitle.textContent = 'Javoblarni belgilab, natijani tekshiring';
+          resDesc.textContent = 'Har bir to‘g‘ri javob tayyorgarlik indeksiga ijobiy ta’sir qiladi.';
+        }
+      }
+
+      function renderPremium() {
+        var formattedFree = formatPrice(0, state.currency);
+        var formattedPro = formatPrice(12.0, state.currency);
+
+        document.getElementById('freePriceDisplay').innerHTML = formattedFree + ' <span style="font-size: 14px; font-weight: 500; color: var(--text-muted);">/ oy</span>';
+        document.getElementById('premiumPriceDisplay').innerHTML = formattedPro + ' <span style="font-size: 14px; font-weight: 500; color: var(--text-muted);">/ oy</span>';
+        document.getElementById('premiumEquivNote').textContent = 'Bazaviy narx: $12.00 / oy (' + (CURRENCIES[state.currency] ? CURRENCIES[state.currency].label : state.currency) + ' kursida). Barcha cheklovlarni ochadi.';
+
+        var badge = document.getElementById('premiumCurrentBadge');
+        var freeBtn = document.getElementById('selectFreeBtn');
+        var proBtn = document.getElementById('activatePremiumBtn');
+
+        if (state.isPremium) {
+          badge.textContent = 'Faol tarif: Premium';
+          badge.className = 'status-tag status-grant';
+          freeBtn.textContent = 'Oddiy tarifga qaytish';
+          freeBtn.disabled = false;
+          proBtn.textContent = 'Premium faol';
+          proBtn.disabled = true;
+          proBtn.style.opacity = '0.72';
+        } else {
+          badge.textContent = 'Faol tarif: Oddiy';
+          badge.className = 'status-tag status-contract';
+          freeBtn.textContent = 'Hozirgi tarif (Oddiy)';
+          freeBtn.disabled = true;
+          proBtn.textContent = 'Premium obunani faollashtirish';
+          proBtn.disabled = false;
+          proBtn.style.opacity = '1';
+        }
+      }
+
+      function renderAll() {
+        renderSidebarAndTopbar();
+        renderOverview();
+        renderUniversities();
+        renderTracker();
+        renderCalculator();
+        renderQuiz();
+        renderPremium();
+      }
+
+      // Event Bindings
+      document.querySelectorAll('[data-tab]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          switchTab(el.getAttribute('data-tab'));
+        });
+      });
+
+      document.querySelector('.brand[data-tab-link]').addEventListener('click', function (e) {
+        e.preventDefault();
+        switchTab('overview');
+      });
+
+      document.getElementById('menuToggleBtn').addEventListener('click', openMobileDrawer);
+      document.getElementById('sidebarCloseBtn').addEventListener('click', closeMobileDrawer);
+      document.getElementById('drawerBackdrop').addEventListener('click', closeMobileDrawer);
+
+      document.getElementById('currencySwitcher').addEventListener('change', function (e) {
+        state.currency = e.target.value;
+        saveState();
+        renderPremium();
+        showToast('Valyuta ' + CURRENCIES[state.currency].label + ' ga o‘zgartirildi.', 'success');
+      });
+
+      // Reset Confirmation Modal
+      var resetModal = document.getElementById('resetModal');
+      document.getElementById('resetDataBtn').addEventListener('click', function () {
+        resetModal.classList.add('open');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', function () {
+        resetModal.classList.remove('open');
+      });
+      resetModal.addEventListener('click', function (e) {
+        if (e.target === resetModal) resetModal.classList.remove('open');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', function () {
+        state = createDefaultState();
+        saveState();
+        resetModal.classList.remove('open');
+        switchTab('overview');
+        renderAll();
+        showToast('Barcha ma’lumotlar boshlang‘ich holatiga tiklandi.', 'success');
+      });
+
+      // AI Coach Form
+      document.getElementById('coachForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var hours = Math.max(0, Math.min(16, parseFloat(document.getElementById('coachHours').value) || 0));
+        var mood = document.getElementById('coachMood').value;
+        var topic = document.getElementById('coachTopic').value.trim();
+        var mainDone = document.getElementById('coachMainTaskDone').checked;
+
+        if (!topic) {
+          showToast('Iltimos, bugungi mavzu yoki fan nomini kiriting.', 'warning');
+          return;
+        }
+
+        var uni = getTargetUni();
+        var feedback = generateCoachFeedbackText(hours, mood, topic, mainDone, uni);
+        var now = new Date();
+        var timeLabel = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+        state.hoursToday = hours;
+        state.weekHours[getTodayWeekdayIndex()] = hours;
+        state.lastCoachFeedback = {
+          time: 'Bugun · ' + timeLabel,
+          text: feedback
+        };
+
+        state.checkins.unshift({
+          id: 'c-' + Date.now(),
+          date: getTodayKey() + ' · ' + timeLabel,
+          hours: hours,
+          mood: mood,
+          topic: topic,
+          mainDone: mainDone,
+          note: feedback
+        });
+
+        saveState();
+        renderAll();
+        showToast('Kunlik hisobot saqlandi va AI tahlili tayyor!', 'success');
+      });
+
+      document.getElementById('generatePlanBtn').addEventListener('click', generateDailyAiPlan);
+
+      // 7-day grid click to toggle/increment hours
+      document.getElementById('weekGrid').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-day-index]');
+        if (!btn) return;
+        var idx = parseInt(btn.getAttribute('data-day-index'), 10);
+        var current = Number(state.weekHours[idx] || 0);
+        var next = current >= 5.0 ? 0.0 : Number((current + 1.5).toFixed(1));
+        state.weekHours[idx] = next;
+        if (idx === getTodayWeekdayIndex()) {
+          state.hoursToday = next;
+          document.getElementById('coachHours').value = next;
+        }
+        saveState();
+        renderAll();
+      });
+
+      // Universities filters & selection
+      ['uniSearch', 'uniCategory', 'uniRegion', 'uniSort'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', renderUniversities);
+        document.getElementById(id).addEventListener('change', renderUniversities);
+      });
+
+      document.getElementById('uniGrid').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-select-uni]');
+        if (!btn) return;
+        var id = btn.getAttribute('data-select-uni');
+        var found = UNIVERSITIES.find(function (u) { return u.id === id; });
+        if (!found) return;
+        state.targetUniId = found.id;
+        saveState();
+        renderAll();
+        showToast(found.name + ' asosiy maqsad sifatida tanlandi.', 'success');
+      });
+
+      // Tracker: Tasks
+      document.getElementById('taskAddForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!state.isPremium && state.tasks.length >= 3) {
+          showToast('Oddiy tarifda maksimal 3 ta kunlik vazifa qo‘shish mumkin. Premiumga o‘ting.', 'warning');
+          return;
+        }
+        var input = document.getElementById('taskTextInput');
+        var tag = document.getElementById('taskTagSelect').value;
+        var text = input.value.trim();
+        if (!text) return;
+
+        state.tasks.unshift({
+          id: 't-' + Date.now(),
+          text: text,
+          tag: tag,
+          done: false
+        });
+        input.value = '';
+        saveState();
+        renderAll();
+        showToast('Yangi vazifa qo‘shildi.', 'success');
+      });
+
+      document.getElementById('taskList').addEventListener('change', function (e) {
+        var cb = e.target.closest('[data-toggle-task]');
+        if (!cb) return;
+        var id = cb.getAttribute('data-toggle-task');
+        var task = state.tasks.find(function (t) { return t.id === id; });
+        if (!task) return;
+        task.done = cb.checked;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('taskList').addEventListener('click', function (e) {
+        var delBtn = e.target.closest('[data-delete-task]');
+        if (!delBtn) return;
+        var id = delBtn.getAttribute('data-delete-task');
+        state.tasks = state.tasks.filter(function (t) { return t.id !== id; });
+        saveState();
+        renderAll();
+        showToast('Vazifa o‘chirildi.', 'success');
+      });
+
+      // Calculator inputs
+      var calcInputs = [
+        { id: 'calcSub1', key: 'sub1', max: 30 },
+        { id: 'calcSub2', key: 'sub2', max: 30 },
+        { id: 'calcMand1', key: 'mand1', max: 10 },
+        { id: 'calcMand2', key: 'mand2', max: 10 },
+        { id: 'calcMand3', key: 'mand3', max: 10 }
+      ];
+
+      calcInputs.forEach(function (item) {
+        var el = document.getElementById(item.id);
+        el.addEventListener('input', function () {
+          state.calc[item.key] = clampInt(el.value, 0, item.max);
+          saveState();
+          renderCalculator();
+        });
+      });
+
+      document.getElementById('saveCalcScoreBtn').addEventListener('click', function () {
+        var total = renderCalculator();
+        state.currentScore = total;
+        saveState();
+        renderAll();
+        showToast('Joriy ballingiz ' + total.toFixed(1) + ' etib saqlandi!', 'success');
+      });
+
+      // Quiz
+      document.getElementById('quizList').addEventListener('change', function (e) {
+        if (e.target && e.target.type === 'radio') {
+          state.quizAnswers[e.target.name] = parseInt(e.target.value, 10);
+          saveState();
+        }
+      });
+
+      document.getElementById('quizForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var answeredCount = QUIZ_QUESTIONS.filter(function (q) {
+          return typeof state.quizAnswers[q.id] === 'number';
+        }).length;
+
+        if (answeredCount < QUIZ_QUESTIONS.length) {
+          showToast('Iltimos, barcha 5 ta savolga javob belgilang.', 'warning');
+          return;
+        }
+
+        var correctCount = 0;
+        QUIZ_QUESTIONS.forEach(function (q) {
+          if (state.quizAnswers[q.id] === q.correct) correctCount += 1;
+        });
+
+        state.quizScore = correctCount;
+        saveState();
+        renderAll();
+        showToast('Mini-test tekshirildi: ' + correctCount + ' / 5 to‘g‘ri!', 'success');
+      });
+
+      document.getElementById('quizResetBtn').addEventListener('click', function () {
+        state.quizAnswers = {};
+        state.quizScore = null;
+        saveState();
+        renderAll();
+        showToast('Mini-test yangilandi.', 'success');
+      });
+
+      // Premium Plan Buttons
+      document.getElementById('activatePremiumBtn').addEventListener('click', function () {
+        state.isPremium = true;
+        saveState();
+        renderAll();
+        showToast('Premium obuna faollashtirildi! Barcha cheklovlar ochildi.', 'success');
+      });
+
+      document.getElementById('selectFreeBtn').addEventListener('click', function () {
+        state.isPremium = false;
+        saveState();
+        renderAll();
+        showToast('Oddiy tarif faollashtirildi.', 'success');
+      });
+
+      // Initial render
+      switchTab(state.activeTab);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Uniqadam AI",
+  "description": "Abituriyentlar uchun OTMga kirish ballari kalkulyatori, kunlik o‘qish nazorati va AI tayyorgarlik murabbiyi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
